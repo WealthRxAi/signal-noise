@@ -91,6 +91,14 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
   display:inline-block; transition:background-color .35s ease, color .35s ease;
 }
 .head-collection:hover{ background:var(--cream); border-color:var(--cream); }
+.head-nav{
+  font-family:var(--sans); font-size:11px; letter-spacing:.22em; text-transform:uppercase;
+  font-weight:400; color:var(--cream); padding:12px 4px; margin-right:8px;
+  text-shadow:0 1px 12px rgba(13,6,10,.9);
+  border-bottom:1px solid transparent;
+  transition:color .35s ease, border-color .35s ease;
+}
+.head-nav:hover{ color:var(--rose); border-bottom-color:var(--rose); }
 /* collection link voice — mono, unmistakably clickable */
 .c-link{
   font-family:var(--mono); font-weight:700; color:var(--rose);
@@ -257,7 +265,11 @@ em, .it{ font-family:var(--serif); font-style:italic; color:var(--rose); font-we
 @media (max-width:640px){
   .a-top{ flex-direction:column; gap:4px; }
   .a-nav{ display:none; }
-  .head-collection{ font-size:10px; padding:9px 13px; letter-spacing:.04em; }
+  .head{ gap:8px; }
+  .head-right{ gap:6px; }
+  .wordmark{ font-size:15px; }
+  .head-collection{ font-size:9.5px; padding:9px 11px; letter-spacing:.02em; }
+  .head-nav{ font-size:9.5px; letter-spacing:.08em; padding:9px 2px; margin-right:0; }
   .cstrip-cta{ font-size:13px; padding:14px 22px; text-align:center; }
 }
 .wipe-edge{
@@ -390,6 +402,73 @@ em, .it{ font-family:var(--serif); font-style:italic; color:var(--rose); font-we
   .world-frame{ min-height:70vh; }
 }
 
+/* ---------- FLAGSHIP PRODUCT · TZUR Impact ---------- */
+.tzur{
+  position:relative; overflow:hidden;
+  background:radial-gradient(130% 110% at 50% -12%, #13202c 0%, #0c141c 46%, #070b10 100%);
+  border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline);
+  padding:clamp(110px,17vh,190px) clamp(20px,4vw,64px);
+}
+/* static trace motif — resources, systems, missions as a quiet constellation */
+.tzur::before{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='560' fill='none' stroke='%23f1e8dc' stroke-opacity='.08'%3E%3Cpath d='M120 110 L330 52 L540 140 L706 72 M330 52 L250 280 L480 330 L540 140 M480 330 L664 252 L540 140 M250 280 L120 110'/%3E%3Ccircle cx='120' cy='110' r='5'/%3E%3Ccircle cx='330' cy='52' r='5'/%3E%3Ccircle cx='540' cy='140' r='8'/%3E%3Ccircle cx='706' cy='72' r='4'/%3E%3Ccircle cx='250' cy='280' r='5'/%3E%3Ccircle cx='480' cy='330' r='5'/%3E%3Ccircle cx='664' cy='252' r='5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:88% 8%; background-size:min(56vw,760px) auto;
+}
+.tzur-inner{ position:relative; max-width:1400px; margin:0 auto; }
+.tzur-mark{
+  margin:clamp(20px,3.2vh,34px) 0 clamp(12px,2vh,20px);
+  font-family:var(--mono); font-weight:700; font-size:clamp(13px,1.15vw,16px);
+  letter-spacing:.3em; text-transform:uppercase; color:var(--cream);
+}
+.tzur-mark em{ letter-spacing:.3em; }
+.tzur h2{
+  font-family:var(--serif); font-weight:330; letter-spacing:-.022em;
+  font-size:clamp(34px,5.4vw,82px); line-height:1.05; max-width:15ch;
+}
+.tzur-lede{
+  margin-top:clamp(22px,3.6vh,38px); max-width:60ch;
+  color:var(--cream-dim); font-size:clamp(13.5px,1.1vw,16px); line-height:1.75;
+}
+.tzur-flows{
+  list-style:none; margin-top:clamp(48px,8vh,84px);
+  display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(20px,3vw,44px);
+}
+.tzur-flows li{ border-top:1px solid var(--hairline); padding-top:clamp(18px,2.6vh,26px); }
+.tzur-num{ font-size:11px; letter-spacing:.26em; color:var(--rose); }
+.tzur-flows h3{
+  font-family:var(--serif); font-weight:400; letter-spacing:-.01em;
+  font-size:clamp(19px,1.9vw,27px); margin:.7em 0 .5em; line-height:1.15;
+}
+.tzur-flows p{ color:var(--cream-dim); font-size:clamp(12.5px,.95vw,14.5px); line-height:1.7; max-width:36ch; }
+.tzur-ctas{ margin-top:clamp(48px,7vh,72px); display:flex; flex-wrap:wrap; gap:14px 18px; align-items:center; }
+.tzur-cta{
+  display:inline-flex; align-items:center; gap:12px;
+  font-size:12px; letter-spacing:.24em; text-transform:uppercase; font-weight:400;
+  color:var(--black); background:var(--rose);
+  padding:clamp(16px,2.2vh,20px) clamp(26px,3vw,40px);
+  border:1px solid var(--rose); border-radius:999px;
+  transition:background-color .35s ease, border-color .35s ease; will-change:transform;
+}
+.tzur-cta:hover{ background:var(--cream); border-color:var(--cream); }
+.tzur-cta-ghost{
+  display:inline-flex; align-items:center; gap:12px;
+  font-size:12px; letter-spacing:.24em; text-transform:uppercase; font-weight:400;
+  color:var(--cream); padding:clamp(16px,2.2vh,20px) clamp(26px,3vw,40px);
+  border:1px solid rgba(241,232,220,.45); border-radius:999px;
+  transition:border-color .4s ease, background-color .4s ease; will-change:transform;
+}
+.tzur-cta-ghost:hover{ border-color:var(--rose); background:rgba(201,143,143,.07); }
+.tzur-links{ margin-top:clamp(26px,4vh,38px); display:flex; flex-wrap:wrap; gap:14px 34px; font-size:12px; }
+.tzur-note{
+  margin-top:clamp(30px,4.6vh,46px); color:var(--cream-dim);
+  font-size:12.5px; line-height:1.75; max-width:74ch;
+}
+@media (max-width:760px){
+  .tzur-flows{ grid-template-columns:1fr; gap:28px; }
+  .tzur::before{ background-position:120% 2%; opacity:.6; }
+}
+
 /* ---------- ACT 5 · founder ---------- */
 .founder{ background:var(--black-2); padding:clamp(110px,18vh,190px) clamp(20px,4vw,64px); position:relative; overflow:hidden; }
 .founder-grid{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:clamp(40px,6vw,110px); max-width:1400px; margin:0 auto; }
@@ -496,6 +575,7 @@ footer .f-mark{ font-family:var(--serif); text-transform:none; letter-spacing:.0
     <span class="ll">LL</span><span class="rest">Creativity</span>
   </a>
   <span class="head-right">
+    <a class="head-nav" href="#products">Products</a>
     <a class="head-collection" href="/collection">THE COLLECTION · 111 ↗</a>
     <a class="head-cta magnetic" href="#teardown">Free teardown</a>
   </span>
@@ -707,6 +787,51 @@ footer .f-mark{ font-family:var(--serif); text-transform:none; letter-spacing:.0
     <a class="cstrip-cta magnetic" href="/collection">ENTER THE COLLECTION — 111 LIVE WORLDS ↗</a>
   </section>
 
+  <!-- ═══════════ FLAGSHIP PRODUCT · TZUR IMPACT ═══════════ -->
+  <section class="tzur" id="products" aria-label="TZUR Impact — flagship product">
+    <div class="tzur-inner">
+      <div class="tzur-head">
+        <p class="kicker"><span class="dot">●</span>&nbsp; Flagship product · Federal mission change intelligence</p>
+        <p class="tzur-mark l"><span class="li">TZUR <em>Impact</em></span></p>
+        <h2>
+          <span class="l"><span class="li">When infrastructure changes,</span></span>
+          <span class="l"><span class="li">understand what's <em>at risk.</em></span></span>
+        </h2>
+        <p class="tzur-lede l"><span class="li">TZUR Impact helps federal security teams and technology partners trace infrastructure changes through dependent systems, mapped security controls, mission relationships, and accountable owners — giving human reviewers an inspectable chain of evidence.</span></p>
+      </div>
+
+      <ol class="tzur-flows">
+        <li>
+          <span class="tzur-num">01</span>
+          <h3>Map the terrain</h3>
+          <p>Map resources to the systems they serve, the missions those systems support, their accountable owners, and their authorization records.</p>
+        </li>
+        <li>
+          <span class="tzur-num">02</span>
+          <h3>Compare baseline to change</h3>
+          <p>Compare baseline and changed configurations to surface exactly which systems, controls, and missions need human review.</p>
+        </li>
+        <li>
+          <span class="tzur-num">03</span>
+          <h3>Inspect the evidence</h3>
+          <p>Open any finding and follow the evidence supporting it — a chain a reviewer can trace, question, and verify.</p>
+        </li>
+      </ol>
+
+      <div class="tzur-ctas">
+        <a class="tzur-cta magnetic" href="https://tzurimpact.com" target="_blank" rel="noopener">Explore TZUR Impact <span aria-hidden="true">↗</span></a>
+        <a class="tzur-cta-ghost magnetic" href="https://tzurimpact.com/workspace" target="_blank" rel="noopener">Try the synthetic workspace <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="tzur-links">
+        <a class="c-link" href="/products/tzur-impact">FULL PRODUCT PAGE →</a>
+        <a class="c-link" href="https://tzurimpact.com/pilot" target="_blank" rel="noopener">PILOT INFORMATION ↗</a>
+        <a class="c-link" href="https://tzurimpact.com/security" target="_blank" rel="noopener">SECURITY APPROACH ↗</a>
+        <a class="c-link" href="mailto:hello@llcreativityllc.com?subject=TZUR%20Impact%20Evaluation%20Inquiry">EVALUATION INQUIRIES</a>
+      </p>
+      <p class="tzur-note">Developed by LLCreativity LLC, a U.S. company. The current workspace is a working synthetic evaluation — explore the full workflow without production data. TZUR Impact organizes the evidence; human reviewers retain decision authority.</p>
+    </div>
+  </section>
+
   <!-- ═══════════ ACT 5 · FOUNDER + OWNERSHIP ═══════════ -->
   <section class="founder" id="founder" aria-label="Founder and ownership">
     <div class="founder-grid">
@@ -804,6 +929,7 @@ footer .f-mark{ font-family:var(--serif); text-transform:none; letter-spacing:.0
 <footer>
   <span class="f-mark"><b style="letter-spacing:-.12em;font-weight:600">LL</b><em style="color:var(--cream)">Creativity</em> LLC</span>
   <a class="c-link" href="/collection">THE COLLECTION · 111 ↗</a>
+  <a class="c-link" href="https://tzurimpact.com" target="_blank" rel="noopener">TZUR IMPACT ↗</a>
   <span>Tampa · working worldwide</span>
   <span>© 2026 · All work shown is creative demonstration</span>
 </footer>
@@ -1130,6 +1256,21 @@ if (!reduceMotion){
   gsap.from(".svc-row", {
     opacity: 0, y: 34, duration: 0.9, ease: "power2.out", stagger: 0.14,
     scrollTrigger: { trigger: ".svc", start: "top 80%" }
+  });
+}
+
+/* ============================================================
+   FLAGSHIP — TZUR Impact. No pin: the reading matters here.
+   ============================================================ */
+revealLines(".tzur-head");
+if (!reduceMotion){
+  gsap.from(".tzur-flows li", {
+    opacity: 0, y: 30, duration: 0.9, ease: "power2.out", stagger: 0.12,
+    scrollTrigger: { trigger: ".tzur-flows", start: "top 82%" }
+  });
+  gsap.from([".tzur-ctas", ".tzur-links", ".tzur-note"], {
+    opacity: 0, y: 22, duration: 0.9, ease: "power2.out", stagger: 0.1,
+    scrollTrigger: { trigger: ".tzur-ctas", start: "top 88%" }
   });
 }
 

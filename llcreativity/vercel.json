@@ -1,5 +1,6 @@
 {
   "redirects": [
-    { "source": "/work-of-art", "destination": "/collection", "permanent": true }
+    { "source": "/work-of-art", "destination": "/collection", "permanent": true },
+    { "source": "/products", "destination": "/products/tzur-impact", "permanent": false }
   ]
 }
