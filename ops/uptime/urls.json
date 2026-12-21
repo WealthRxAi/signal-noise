@@ -1,0 +1,23 @@
+[
+  { "name": "kreogrid", "url": "https://kreogrid.ai/" },
+  {
+    "name": "kreogrid-home-b",
+    "url": "https://kreogrid.ai/home-b",
+    "contains": "Daily plan $9.99/month",
+    "containsUntil": "2027-01-01T04:59:59Z"
+  },
+  {
+    "name": "kreogrid-pricing",
+    "url": "https://kreogrid.ai/pricing",
+    "contains": "A Short every day for $9.99/month",
+    "containsUntil": "2027-01-01T04:59:59Z"
+  },
+  { "name": "cited", "url": "https://cited-beige.vercel.app/" },
+  { "name": "cited-domain", "url": "https://cited.llcreativityllc.com/" },
+  { "name": "signal-noise", "url": "https://signal-noise-three.vercel.app/" },
+  { "name": "agent-os-store", "url": "https://agent-os-store.vercel.app/" },
+  { "name": "llcreativity", "url": "https://llcreativityllc.com/" },
+  { "name": "salman-lakhani", "url": "https://salman-lakhani.com/" },
+  { "name": "wealthrx-app", "url": "https://app.wealthrx.ai/" },
+  { "name": "little-ledger", "url": "https://wealthrxai.github.io/little-ledger/" }
+]

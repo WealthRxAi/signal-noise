@@ -1,0 +1,44 @@
+name: uptime
+
+# Every 30 minutes: checks the team's live sites (ops/uptime/urls.json).
+# A red run means at least one site is down; the annotations and the
+# uptime-results artifact say which. No secrets are used.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'ops/uptime/**'
+      - '.github/workflows/uptime.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ops/uptime
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Unit tests
+        run: node --test ops/uptime/check.test.mjs
+      - name: Check live sites
+        run: node ops/uptime/check.mjs
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uptime-results
+          path: ops/uptime/results.json
+          retention-days: 7
+          if-no-files-found: ignore
