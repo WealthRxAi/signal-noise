@@ -1,6 +1,6 @@
 # Uptime check
 
-`.github/workflows/uptime.yml` runs every 30 minutes (at :07 and :37 past each hour, UTC) on GitHub's runners, which have open network access. It checks every site in `urls.json`.
+`.github/workflows/uptime.yml` runs every 30 minutes (at :09 and :39 past each hour, UTC) on GitHub's runners, which have open network access. It checks every site in `urls.json`.
 
 A site counts as **up** when it answers HTTP 200 with a non-empty body after redirects. If its entry has `contains`, the page must also hold that text, until `containsUntil` (used for the KreoGrid founder offer, which ends Dec 31). A failure is retried once, 10 s later, before it counts. A red run means at least one site is down.
 
