@@ -1,0 +1,29 @@
+# Uptime check
+
+`.github/workflows/uptime.yml` runs every 30 minutes (at :07 and :37 past each hour, UTC) on GitHub's runners, which have open network access. It checks every site in `urls.json`.
+
+A site counts as **up** when it answers HTTP 200 with a non-empty body after redirects. If its entry has `contains`, the page must also hold that text, until `containsUntil` (used for the KreoGrid founder offer, which ends Dec 31). A failure is retried once, 10 s later, before it counts. A red run means at least one site is down.
+
+No secrets are used. This repo is public, so the runs cost nothing.
+
+## Reading it (Reliability)
+
+```sh
+# Latest run: conclusion (success = all up, failure = something down)
+gh api "repos/WealthRxAi/signal-noise/actions/workflows/uptime.yml/runs?per_page=1" \
+  --jq '.workflow_runs[0] | {conclusion, created_at, html_url, id: .id}'
+
+# Which sites: the check run's annotations (one error per down site + one notice summary)
+RUN=<id from above>
+CR=$(gh api "repos/WealthRxAi/signal-noise/actions/runs/$RUN/jobs" --jq '.jobs[0].id')
+gh api "repos/WealthRxAi/signal-noise/check-runs/$CR/annotations" --jq '.[] | [.annotation_level, .title, .message] | @tsv'
+
+# Full per-site detail (status, ms, bytes): the job log
+gh api "repos/WealthRxAi/signal-noise/actions/jobs/$CR/logs" | grep -E ' (UP|DOWN) '
+```
+
+`results.json` with the same detail is also attached to each run as the `uptime-results` artifact (kept 7 days).
+
+## Changing the list
+
+Edit `urls.json` (name, url, optional `contains` and `containsUntil`) and update the count in `check.test.mjs`. Scheduled runs only start from `main`, so the change takes effect once merged; a PR touching these files runs the check once on the PR.
