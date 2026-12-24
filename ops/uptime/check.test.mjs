@@ -30,12 +30,21 @@ test('judge: contains is enforced until containsUntil, then skipped', () => {
   assert.equal(judge(entry, { status: 200, body: 'no offer' }, after).ok, true)
 })
 
+test('judge: expectStatus passes on exactly that status, fails on anything else (200 included)', () => {
+  const entry = { expectStatus: 405 }
+  assert.deepEqual(judge(entry, { status: 405, body: '' }), { ok: true, reason: 'HTTP 405 as expected' })
+  assert.equal(judge(entry, { status: 200, body: '<html>old build</html>' }).reason, 'HTTP 200, expected 405')
+  assert.equal(judge(entry, { status: 404, body: 'nope' }).ok, false)
+  assert.equal(judge(entry, { error: 'ENOTFOUND' }).ok, false)
+})
+
 test('probe + checkAll against a local server: up, down, redirect, retry', async () => {
   let flaky = 0
   const { server, base } = await serve((req, res) => {
     if (req.url === '/ok') return res.writeHead(200, { 'content-type': 'text/html' }).end('<p>A Short every day for $9.99/month</p>')
     if (req.url === '/moved') return res.writeHead(301, { location: '/ok' }).end()
     if (req.url === '/empty') return res.writeHead(200).end('')
+    if (req.url === '/post-only') return res.writeHead(req.method === 'POST' ? 200 : 405).end('')
     if (req.url === '/flaky') return flaky++ === 0 ? res.writeHead(502).end('bad') : res.writeHead(200).end('fine')
     res.writeHead(404).end('nope')
   })
@@ -51,6 +60,8 @@ test('probe + checkAll against a local server: up, down, redirect, retry', async
         { name: 'empty', url: `${base}/empty` },
         { name: 'flaky', url: `${base}/flaky` },
         { name: 'text', url: `${base}/ok`, contains: 'not on the page' },
+        { name: 'post-only', url: `${base}/post-only`, expectStatus: 405 },
+        { name: 'post-only-wrong', url: `${base}/ok`, expectStatus: 405 },
       ],
       { retryDelayMs: 10 }
     )
@@ -64,6 +75,9 @@ test('probe + checkAll against a local server: up, down, redirect, retry', async
     assert.equal(by.flaky.ok, true, 'a single failure is retried before it counts')
     assert.equal(by.flaky.attempts, 2)
     assert.equal(by.text.ok, false)
+    assert.equal(by['post-only'].ok, true)
+    assert.equal(by['post-only'].attempts, 1)
+    assert.equal(by['post-only-wrong'].ok, false)
   } finally {
     server.close()
   }
@@ -75,13 +89,17 @@ test('probe: unreachable host is reported, not thrown', async () => {
   assert.equal(r.status, undefined)
 })
 
-test('urls.json: 11 https entries with unique names', async () => {
+test('urls.json: 15 https entries with unique names', async () => {
   const entries = JSON.parse(await readFile(new URL('./urls.json', import.meta.url), 'utf8'))
-  assert.equal(entries.length, 11)
+  assert.equal(entries.length, 15)
   assert.equal(new Set(entries.map((e) => e.name)).size, entries.length)
   for (const e of entries) {
     assert.match(e.url, /^https:\/\//)
     if (e.containsUntil) assert.ok(!Number.isNaN(Date.parse(e.containsUntil)))
+    if (e.expectStatus !== undefined) assert.ok(Number.isInteger(e.expectStatus) && e.expectStatus >= 100 && e.expectStatus < 600)
   }
   assert.ok(entries.some((e) => e.url.includes('wealthrxai.github.io/little-ledger')))
+  assert.ok(entries.some((e) => e.name === 'kreogrid-resend-api' && e.expectStatus === 405))
+  // Cited guide 5 goes in only once cited #6 is live, or the run turns red.
+  assert.ok(!entries.some((e) => e.url.includes('/blog/how-ai-assistants-pick-a-local-business')))
 })

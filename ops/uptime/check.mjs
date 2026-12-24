@@ -2,7 +2,8 @@
 // Uptime check for the team's live sites, run by .github/workflows/uptime.yml.
 //
 // A site passes when it answers HTTP 200 with a non-empty body (redirects are
-// followed) and, if the entry has `contains`, the body holds that text. The
+// followed) and, if the entry has `contains`, the body holds that text. An entry
+// with `expectStatus` (e.g. 405) passes on exactly that status instead. The
 // `contains` check is skipped after `containsUntil` (for time-limited copy such
 // as an offer that ends). A failure is retried once before it counts.
 //
@@ -23,7 +24,11 @@ const UA = 'WealthRxAi-uptime/1.0 (+https://github.com/WealthRxAi/signal-noise/t
 
 export function judge(entry, { status, body, error }, now = new Date()) {
   if (error) return { ok: false, reason: error }
-  if (status !== 200) return { ok: false, reason: `HTTP ${status}` }
+  const expected = entry.expectStatus ?? 200
+  if (status !== expected) return { ok: false, reason: expected === 200 ? `HTTP ${status}` : `HTTP ${status}, expected ${expected}` }
+  // A non-200 expectation (e.g. 405 from a POST-only endpoint) proves a build is live;
+  // its body is whatever the server sends, so only the status is checked.
+  if (expected !== 200) return { ok: true, reason: `HTTP ${status} as expected` }
   if (!body || body.trim().length === 0) return { ok: false, reason: 'empty body' }
   const checkText = entry.contains && (!entry.containsUntil || now.getTime() < Date.parse(entry.containsUntil))
   if (checkText && !body.includes(entry.contains)) return { ok: false, reason: `missing text "${entry.contains}"` }
