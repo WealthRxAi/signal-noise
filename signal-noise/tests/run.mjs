@@ -19,4 +19,5 @@ run(`npx --yes esbuild ${join(tmp, "t.ts")} --bundle --format=cjs --target=node2
 run(`node ${join(tmp, "t.cjs")}`);
 run(`npx --yes esbuild ${join(tmp, "idx.ts")} --bundle --format=esm --target=node20 --outfile=/tmp/engine.mjs --log-level=error`);
 run(`node ${join(here, "engine.test.mjs")}`);
+run(`node ${join(here, "migrations.test.mjs")}`);
 console.log("\nAll suites passed.");
