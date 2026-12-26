@@ -10,6 +10,10 @@
 // never counts as down and never turns the run red: it is for a domain whose
 // status is unknown (e.g. salstack.ai, not a site we deploy). Its failures show
 // as `::warning` annotations and ⚪ rows, listed under `unreachable_info`.
+// An entry with `json` (an object) also needs the body to parse as JSON whose
+// top-level keys equal those values exactly (deep, by JSON form), until
+// `jsonUntil`; a mismatch names each key, what it was and what was expected.
+// Used for TubeDesk Cloud's public /api/launch (lockInOpen true, missing []).
 //
 // Output, for whoever reads the run (Reliability reads it with `gh api`):
 //   - one `::error` annotation per site that is down, one `::notice` summary
@@ -36,7 +40,28 @@ export function judge(entry, { status, body, error }, now = new Date()) {
   if (!body || body.trim().length === 0) return { ok: false, reason: 'empty body' }
   const checkText = entry.contains && (!entry.containsUntil || now.getTime() < Date.parse(entry.containsUntil))
   if (checkText && !body.includes(entry.contains)) return { ok: false, reason: `missing text "${entry.contains}"` }
+  const checkJson = entry.json && (!entry.jsonUntil || now.getTime() < Date.parse(entry.jsonUntil))
+  if (checkJson) {
+    let data
+    try {
+      data = JSON.parse(body)
+    } catch {
+      return { ok: false, reason: 'body is not JSON' }
+    }
+    const wrong = jsonMismatches(entry.json, data)
+    if (wrong.length) return { ok: false, reason: `JSON ${wrong.join('; ')}` }
+    return { ok: true, reason: `HTTP 200, JSON ${Object.keys(entry.json).join(', ')} as expected` }
+  }
   return { ok: true, reason: checkText ? 'HTTP 200, text found' : 'HTTP 200' }
+}
+
+/** Each top-level key of `expected` whose value in `data` differs, as "key is <got>, expected <want>". */
+export function jsonMismatches(expected, data) {
+  const show = (v) => (v === undefined ? 'absent' : JSON.stringify(v).slice(0, 120))
+  const isObj = data !== null && typeof data === 'object' && !Array.isArray(data)
+  return Object.entries(expected)
+    .filter(([k, want]) => !isObj || JSON.stringify(data[k]) !== JSON.stringify(want))
+    .map(([k, want]) => `${k} is ${isObj ? show(data[k]) : 'unreadable'}, expected ${show(want)}`)
 }
 
 export async function probe(url, { timeoutMs = 20000, fetchImpl = fetch } = {}) {

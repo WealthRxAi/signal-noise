@@ -42,6 +42,12 @@
     "contains": "Did my YouTube title change work? How to check in 7 days"
   },
   {
+    "name": "tubedesk-cloud-launch",
+    "url": "https://app.gettubedesk.com/api/launch",
+    "json": { "lockInOpen": true, "missing": [] },
+    "jsonUntil": "2027-01-09T12:00:00Z"
+  },
+  {
     "name": "salstack",
     "url": "https://salstack.ai/",
     "informational": true
