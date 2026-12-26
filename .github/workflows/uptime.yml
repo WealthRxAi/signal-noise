@@ -5,7 +5,10 @@ name: uptime
 # uptime-results artifact say which. No secrets are used.
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    # :09 and :39 UTC. Changed from :07/:37 on Dec 22: GitHub never registered
+    # the first schedule after the Dec 22 merge (0 schedule runs in 6 h), and a
+    # push that edits the cron line makes GitHub register it again.
+    - cron: '9,39 * * * *'
   workflow_dispatch:
   pull_request:
     paths:
