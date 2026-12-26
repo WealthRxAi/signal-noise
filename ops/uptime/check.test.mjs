@@ -115,9 +115,9 @@ test('informational entries are reported but never count as down', async () => {
   }
 })
 
-test('urls.json: 16 https entries with unique names', async () => {
+test('urls.json: 17 https entries with unique names', async () => {
   const entries = JSON.parse(await readFile(new URL('./urls.json', import.meta.url), 'utf8'))
-  assert.equal(entries.length, 16)
+  assert.equal(entries.length, 17)
   assert.equal(new Set(entries.map((e) => e.name)).size, entries.length)
   for (const e of entries) {
     assert.match(e.url, /^https:\/\//)
