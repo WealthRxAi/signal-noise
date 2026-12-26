@@ -35,5 +35,10 @@
     "name": "tubedesk-outliers-guide",
     "url": "https://gettubedesk.com/guides/find-outlier-videos.html",
     "contains": "How to find outlier videos in your YouTube niche"
+  },
+  {
+    "name": "salstack",
+    "url": "https://salstack.ai/",
+    "informational": true
   }
 ]

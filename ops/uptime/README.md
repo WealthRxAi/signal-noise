@@ -4,6 +4,8 @@
 
 A site counts as **up** when it answers HTTP 200 with a non-empty body after redirects. If its entry has `contains`, the page must also hold that text, until `containsUntil` (used for the KreoGrid founder offer, which ends Dec 31). An entry with `expectStatus` passes on exactly that status instead (used for `kreogrid-resend-api`: a GET to the POST-only `/api/auth/resend` answers 405 only once kreo-ai #31's build is deployed). A failure is retried once, 10 s later, before it counts. A red run means at least one site is down.
 
+An entry with `informational: true` is checked and reported the same way, but never counts as down and never turns the run red. A failure shows as a `::warning` ("UNREACHABLE (info only)"), a ⚪ row in the summary and a name in `unreachable_info` in `results.json`. It is used for `salstack` (https://salstack.ai/): a Squarespace-registered domain that no WealthRxAi repo deploys, whose status the cloud agents cannot fetch, so a failure there means "status unknown", not an outage.
+
 No secrets are used. This repo is public, so the runs cost nothing.
 
 ## Reading it (Reliability)
@@ -28,4 +30,4 @@ gh api "repos/WealthRxAi/signal-noise/actions/jobs/$CR/logs" | grep -E ' (UP|DOW
 
 The Cited guide (`https://cited.llcreativityllc.com/blog/how-ai-assistants-pick-a-local-business/`) is left out on purpose until cited #6 is merged and live; add it then.
 
-Edit `urls.json` (name, url, optional `contains`, `containsUntil` and `expectStatus`) and update the count in `check.test.mjs`. Scheduled runs only start from `main`, so the change takes effect once merged; a PR touching these files runs the check once on the PR.
+Edit `urls.json` (name, url, optional `contains`, `containsUntil`, `expectStatus` and `informational`) and update the count in `check.test.mjs`. Scheduled runs only start from `main`, so the change takes effect once merged; a PR touching these files runs the check once on the PR.

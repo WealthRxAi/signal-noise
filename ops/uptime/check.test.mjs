@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
-import { judge, probe, checkAll } from './check.mjs'
+import { judge, probe, checkAll, summarize } from './check.mjs'
 
 function serve(handler) {
   return new Promise((resolve) => {
@@ -89,9 +89,35 @@ test('probe: unreachable host is reported, not thrown', async () => {
   assert.equal(r.status, undefined)
 })
 
-test('urls.json: 15 https entries with unique names', async () => {
+test('informational entries are reported but never count as down', async () => {
+  const { server, base } = await serve((req, res) => res.writeHead(req.url === '/ok' ? 200 : 503).end('x'))
+  try {
+    const results = await checkAll(
+      [
+        { name: 'ok', url: `${base}/ok` },
+        { name: 'parked', url: `${base}/gone`, informational: true },
+        { name: 'broken', url: `${base}/gone` },
+      ],
+      { retryDelayMs: 10 }
+    )
+    const by = Object.fromEntries(results.map((r) => [r.name, r]))
+    assert.equal(by.parked.ok, false)
+    assert.equal(by.parked.informational, true)
+    assert.equal(by.parked.attempts, 2, 'retried like any other entry')
+    assert.equal(by.ok.informational, undefined)
+    const { down, info } = summarize(results)
+    assert.deepEqual(down.map((r) => r.name), ['broken'])
+    assert.deepEqual(info.map((r) => r.name), ['parked'])
+    // an informational entry alone never makes the run red
+    assert.equal(summarize([by.ok, by.parked]).down.length, 0)
+  } finally {
+    server.close()
+  }
+})
+
+test('urls.json: 16 https entries with unique names', async () => {
   const entries = JSON.parse(await readFile(new URL('./urls.json', import.meta.url), 'utf8'))
-  assert.equal(entries.length, 15)
+  assert.equal(entries.length, 16)
   assert.equal(new Set(entries.map((e) => e.name)).size, entries.length)
   for (const e of entries) {
     assert.match(e.url, /^https:\/\//)
@@ -100,6 +126,9 @@ test('urls.json: 15 https entries with unique names', async () => {
   }
   assert.ok(entries.some((e) => e.url.includes('wealthrxai.github.io/little-ledger')))
   assert.ok(entries.some((e) => e.name === 'kreogrid-resend-api' && e.expectStatus === 405))
+  // salstack.ai is not a site we deploy (rel, Dec 21): watched, but informational only.
+  assert.ok(entries.some((e) => e.name === 'salstack' && e.url === 'https://salstack.ai/' && e.informational === true))
+  for (const e of entries) if (e.informational !== undefined) assert.equal(typeof e.informational, 'boolean')
   // Cited guide 5 goes in only once cited #6 is live, or the run turns red.
   assert.ok(!entries.some((e) => e.url.includes('/blog/how-ai-assistants-pick-a-local-business')))
 })
