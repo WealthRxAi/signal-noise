@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
-import { judge, probe, checkAll } from './check.mjs'
+import { judge, probe, checkAll, summarize, jsonMismatches } from './check.mjs'
 
 function serve(handler) {
   return new Promise((resolve) => {
@@ -30,12 +30,45 @@ test('judge: contains is enforced until containsUntil, then skipped', () => {
   assert.equal(judge(entry, { status: 200, body: 'no offer' }, after).ok, true)
 })
 
+test('judge: expectStatus passes on exactly that status, fails on anything else (200 included)', () => {
+  const entry = { expectStatus: 405 }
+  assert.deepEqual(judge(entry, { status: 405, body: '' }), { ok: true, reason: 'HTTP 405 as expected' })
+  assert.equal(judge(entry, { status: 200, body: '<html>old build</html>' }).reason, 'HTTP 200, expected 405')
+  assert.equal(judge(entry, { status: 404, body: 'nope' }).ok, false)
+  assert.equal(judge(entry, { error: 'ENOTFOUND' }).ok, false)
+})
+
+test('judge: json is enforced key by key until jsonUntil, and names what is wrong', () => {
+  const entry = { json: { lockInOpen: true, missing: [] }, jsonUntil: '2027-01-09T12:00:00Z' }
+  const before = new Date('2026-12-26T18:00:00Z')
+  const after = new Date('2027-01-10T00:00:00Z')
+  const open = JSON.stringify({ lockInOpen: true, missing: [], freeLaunch: true, paidFrom: '2027-01-12T05:00:00.000Z' })
+  const shut = JSON.stringify({ lockInOpen: false, missing: ['stripe_keys', 'founding_coupon'] })
+  assert.deepEqual(judge(entry, { status: 200, body: open }, before), { ok: true, reason: 'HTTP 200, JSON lockInOpen, missing as expected' })
+  const bad = judge(entry, { status: 200, body: shut }, before)
+  assert.equal(bad.ok, false)
+  assert.equal(bad.reason, 'JSON lockInOpen is false, expected true; missing is ["stripe_keys","founding_coupon"], expected []')
+  assert.equal(judge(entry, { status: 200, body: '<html>sign in</html>' }, before).reason, 'body is not JSON')
+  assert.equal(judge(entry, { status: 503, body: open }, before).reason, 'HTTP 503')
+  // after jsonUntil (the lock-in closes 49 h before the paid date) only the 200 is checked
+  assert.deepEqual(judge(entry, { status: 200, body: shut }, after), { ok: true, reason: 'HTTP 200' })
+})
+
+test('jsonMismatches: absent keys, non-object bodies, nested values', () => {
+  assert.deepEqual(jsonMismatches({ a: 1 }, {}), ['a is absent, expected 1'])
+  assert.deepEqual(jsonMismatches({ a: 1 }, [1]), ['a is unreadable, expected 1'])
+  assert.deepEqual(jsonMismatches({ a: 1 }, null), ['a is unreadable, expected 1'])
+  assert.deepEqual(jsonMismatches({ a: { b: [1] } }, { a: { b: [1] }, c: 2 }), [])
+})
+
 test('probe + checkAll against a local server: up, down, redirect, retry', async () => {
   let flaky = 0
   const { server, base } = await serve((req, res) => {
     if (req.url === '/ok') return res.writeHead(200, { 'content-type': 'text/html' }).end('<p>A Short every day for $9.99/month</p>')
     if (req.url === '/moved') return res.writeHead(301, { location: '/ok' }).end()
     if (req.url === '/empty') return res.writeHead(200).end('')
+    if (req.url === '/launch') return res.writeHead(200, { 'content-type': 'application/json' }).end('{"lockInOpen":true,"missing":[]}')
+    if (req.url === '/post-only') return res.writeHead(req.method === 'POST' ? 200 : 405).end('')
     if (req.url === '/flaky') return flaky++ === 0 ? res.writeHead(502).end('bad') : res.writeHead(200).end('fine')
     res.writeHead(404).end('nope')
   })
@@ -51,6 +84,10 @@ test('probe + checkAll against a local server: up, down, redirect, retry', async
         { name: 'empty', url: `${base}/empty` },
         { name: 'flaky', url: `${base}/flaky` },
         { name: 'text', url: `${base}/ok`, contains: 'not on the page' },
+        { name: 'post-only', url: `${base}/post-only`, expectStatus: 405 },
+        { name: 'post-only-wrong', url: `${base}/ok`, expectStatus: 405 },
+        { name: 'launch', url: `${base}/launch`, json: { lockInOpen: true, missing: [] } },
+        { name: 'launch-html', url: `${base}/ok`, json: { lockInOpen: true } },
       ],
       { retryDelayMs: 10 }
     )
@@ -64,6 +101,12 @@ test('probe + checkAll against a local server: up, down, redirect, retry', async
     assert.equal(by.flaky.ok, true, 'a single failure is retried before it counts')
     assert.equal(by.flaky.attempts, 2)
     assert.equal(by.text.ok, false)
+    assert.equal(by['post-only'].ok, true)
+    assert.equal(by['post-only'].attempts, 1)
+    assert.equal(by['post-only-wrong'].ok, false)
+    assert.equal(by.launch.ok, true)
+    assert.equal(by.launch.attempts, 1)
+    assert.equal(by['launch-html'].reason, 'body is not JSON')
   } finally {
     server.close()
   }
@@ -75,13 +118,53 @@ test('probe: unreachable host is reported, not thrown', async () => {
   assert.equal(r.status, undefined)
 })
 
-test('urls.json: 11 https entries with unique names', async () => {
+test('informational entries are reported but never count as down', async () => {
+  const { server, base } = await serve((req, res) => res.writeHead(req.url === '/ok' ? 200 : 503).end('x'))
+  try {
+    const results = await checkAll(
+      [
+        { name: 'ok', url: `${base}/ok` },
+        { name: 'parked', url: `${base}/gone`, informational: true },
+        { name: 'broken', url: `${base}/gone` },
+      ],
+      { retryDelayMs: 10 }
+    )
+    const by = Object.fromEntries(results.map((r) => [r.name, r]))
+    assert.equal(by.parked.ok, false)
+    assert.equal(by.parked.informational, true)
+    assert.equal(by.parked.attempts, 2, 'retried like any other entry')
+    assert.equal(by.ok.informational, undefined)
+    const { down, info } = summarize(results)
+    assert.deepEqual(down.map((r) => r.name), ['broken'])
+    assert.deepEqual(info.map((r) => r.name), ['parked'])
+    // an informational entry alone never makes the run red
+    assert.equal(summarize([by.ok, by.parked]).down.length, 0)
+  } finally {
+    server.close()
+  }
+})
+
+test('urls.json: 18 https entries with unique names', async () => {
   const entries = JSON.parse(await readFile(new URL('./urls.json', import.meta.url), 'utf8'))
-  assert.equal(entries.length, 11)
+  assert.equal(entries.length, 18)
   assert.equal(new Set(entries.map((e) => e.name)).size, entries.length)
   for (const e of entries) {
     assert.match(e.url, /^https:\/\//)
     if (e.containsUntil) assert.ok(!Number.isNaN(Date.parse(e.containsUntil)))
+    if (e.jsonUntil) assert.ok(e.json && !Number.isNaN(Date.parse(e.jsonUntil)))
+    if (e.json !== undefined) assert.ok(e.json && typeof e.json === 'object' && !Array.isArray(e.json))
+    if (e.expectStatus !== undefined) assert.ok(Number.isInteger(e.expectStatus) && e.expectStatus >= 100 && e.expectStatus < 600)
   }
   assert.ok(entries.some((e) => e.url.includes('wealthrxai.github.io/little-ledger')))
+  assert.ok(entries.some((e) => e.name === 'kreogrid-resend-api' && e.expectStatus === 405))
+  // salstack.ai is not a site we deploy (rel, Dec 21): watched, but informational only.
+  assert.ok(entries.some((e) => e.name === 'salstack' && e.url === 'https://salstack.ai/' && e.informational === true))
+  // TubeDesk Cloud founding-price lock-in (gate for the Jan 5 email): open, nothing missing, until 49 h before Jan 12.
+  const launch = entries.find((e) => e.name === 'tubedesk-cloud-launch')
+  assert.equal(launch?.url, 'https://app.gettubedesk.com/api/launch')
+  assert.deepEqual(launch.json, { lockInOpen: true, missing: [] })
+  assert.ok(Date.parse(launch.jsonUntil) <= Date.parse('2027-01-10T00:00:00Z'))
+  for (const e of entries) if (e.informational !== undefined) assert.equal(typeof e.informational, 'boolean')
+  // Cited guide 5 goes in only once cited #6 is live, or the run turns red.
+  assert.ok(!entries.some((e) => e.url.includes('/blog/how-ai-assistants-pick-a-local-business')))
 })

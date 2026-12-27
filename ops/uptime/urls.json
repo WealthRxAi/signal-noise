@@ -19,5 +19,37 @@
   { "name": "llcreativity", "url": "https://llcreativityllc.com/" },
   { "name": "salman-lakhani", "url": "https://salman-lakhani.com/" },
   { "name": "wealthrx-app", "url": "https://app.wealthrx.ai/" },
-  { "name": "little-ledger", "url": "https://wealthrxai.github.io/little-ledger/" }
+  { "name": "little-ledger", "url": "https://wealthrxai.github.io/little-ledger/" },
+  {
+    "name": "kreogrid-guide",
+    "url": "https://kreogrid.ai/faceless-shorts-monetization-rules",
+    "contains": "Can Faceless AI Shorts Still Be Monetized?"
+  },
+  {
+    "name": "kreogrid-resend-api",
+    "url": "https://kreogrid.ai/api/auth/resend",
+    "expectStatus": 405
+  },
+  { "name": "tubedesk", "url": "https://gettubedesk.com/" },
+  {
+    "name": "tubedesk-outliers-guide",
+    "url": "https://gettubedesk.com/guides/find-outlier-videos.html",
+    "contains": "How to find outlier videos in your YouTube niche"
+  },
+  {
+    "name": "tubedesk-title-change-guide",
+    "url": "https://gettubedesk.com/guides/did-my-title-change-work.html",
+    "contains": "Did my YouTube title change work? How to check in 7 days"
+  },
+  {
+    "name": "tubedesk-cloud-launch",
+    "url": "https://app.gettubedesk.com/api/launch",
+    "json": { "lockInOpen": true, "missing": [] },
+    "jsonUntil": "2027-01-09T12:00:00Z"
+  },
+  {
+    "name": "salstack",
+    "url": "https://salstack.ai/",
+    "informational": true
+  }
 ]
