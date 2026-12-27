@@ -21,9 +21,31 @@
   { "name": "wealthrx-app", "url": "https://app.wealthrx.ai/" },
   { "name": "little-ledger", "url": "https://wealthrxai.github.io/little-ledger/" },
   {
+    "name": "ll-pixel",
+    "url": "https://wealthrxai.github.io/little-ledger/pixel.js",
+    "contains": "2608799659611254",
+    "informational": true
+  },
+  {
+    "name": "ll-guide-newborn",
+    "url": "https://wealthrxai.github.io/little-ledger/guides/add-newborn-to-health-insurance.html",
+    "contains": "How to Add a Newborn to Health Insurance",
+    "informational": true
+  },
+  {
     "name": "kreogrid-guide",
     "url": "https://kreogrid.ai/faceless-shorts-monetization-rules",
     "contains": "Can Faceless AI Shorts Still Be Monetized?"
+  },
+  {
+    "name": "kreogrid-guide-sitemap",
+    "url": "https://kreogrid.ai/sitemap.xml",
+    "contains": "/faceless-shorts-monetization-rules</loc>"
+  },
+  {
+    "name": "kreogrid-guide-llms",
+    "url": "https://kreogrid.ai/llms.txt",
+    "contains": "/faceless-shorts-monetization-rules)"
   },
   {
     "name": "kreogrid-resend-api",

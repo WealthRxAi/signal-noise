@@ -28,6 +28,10 @@ gh api "repos/WealthRxAi/signal-noise/actions/jobs/$CR/logs" | grep -E ' (UP|DOW
 
 ## Changing the list
 
+KreoGrid's rules guide (`/faceless-shorts-monetization-rules`) is checked three ways, all counted: the page (`kreogrid-guide`), its `<loc>` in `sitemap.xml` (`kreogrid-guide-sitemap`) and its link in `llms.txt` (`kreogrid-guide-llms`). The Dec 29 @Kreogrid X post and Sales' Dec 28–29 last-call P.S. both link it.
+
+Little Ledger's Meta pixel (`ll-pixel`, `pixel.js` must name pixel 2608799659611254) and guide 3 (`ll-guide-newborn`, title text) are `informational` until little-ledger #6 and #7 are merged and live on Pages; before that they show ⚪ (404). Once both show ✅, remove `"informational": true` from both and update the test.
+
 The Cited guide (`https://cited.llcreativityllc.com/blog/how-ai-assistants-pick-a-local-business/`) is left out on purpose until cited #6 is merged and live; add it then.
 
 Edit `urls.json` (name, url, optional `contains`, `containsUntil`, `json`, `jsonUntil`, `expectStatus` and `informational`) and update the count in `check.test.mjs`. Scheduled runs only start from `main`, so the change takes effect once merged; a PR touching these files runs the check once on the PR.
