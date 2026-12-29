@@ -29,8 +29,12 @@
   {
     "name": "ll-guide-newborn",
     "url": "https://wealthrxai.github.io/little-ledger/guides/add-newborn-to-health-insurance.html",
-    "contains": "How to Add a Newborn to Health Insurance",
-    "informational": true
+    "contains": "Add a Newborn to Health Insurance: The 30-Day Rule"
+  },
+  {
+    "name": "ll-guide-529",
+    "url": "https://wealthrxai.github.io/little-ledger/guides/529-vs-trump-account-vs-custodial.html",
+    "contains": "529 vs Trump Account vs Custodial: Which First?"
   },
   {
     "name": "kreogrid-guide",

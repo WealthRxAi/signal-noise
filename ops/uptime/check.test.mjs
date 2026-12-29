@@ -144,9 +144,9 @@ test('informational entries are reported but never count as down', async () => {
   }
 })
 
-test('urls.json: 22 https entries with unique names', async () => {
+test('urls.json: 23 https entries with unique names', async () => {
   const entries = JSON.parse(await readFile(new URL('./urls.json', import.meta.url), 'utf8'))
-  assert.equal(entries.length, 22)
+  assert.equal(entries.length, 23)
   assert.equal(new Set(entries.map((e) => e.name)).size, entries.length)
   for (const e of entries) {
     assert.match(e.url, /^https:\/\//)
@@ -165,12 +165,16 @@ test('urls.json: 22 https entries with unique names', async () => {
   assert.deepEqual(launch.json, { lockInOpen: true, missing: [] })
   assert.ok(Date.parse(launch.jsonUntil) <= Date.parse('2027-01-10T00:00:00Z'))
   for (const e of entries) if (e.informational !== undefined) assert.equal(typeof e.informational, 'boolean')
-  // Little Ledger pixel.js (#6) and guide 3 (#7) are watched before they merge, so they stay
-  // informational until both are live on Pages; flip them to counted after that.
-  for (const name of ['ll-pixel', 'll-guide-newborn']) {
+  // Little Ledger pixel.js (#6) is watched before it merges, so it stays informational until it is live on Pages.
+  const pixel = entries.find((x) => x.name === 'll-pixel')
+  assert.ok(pixel?.url.startsWith('https://wealthrxai.github.io/little-ledger/'))
+  assert.equal(pixel.informational, true)
+  assert.equal(pixel.contains, '2608799659611254')
+  // Guides 3 and 4 shipped in main 69fd0fc and are live on Pages (run 52236546320): counted, with title text.
+  for (const name of ['ll-guide-newborn', 'll-guide-529']) {
     const e = entries.find((x) => x.name === name)
-    assert.ok(e?.url.startsWith('https://wealthrxai.github.io/little-ledger/'), name)
-    assert.equal(e.informational, true, name)
+    assert.ok(e?.url.startsWith('https://wealthrxai.github.io/little-ledger/guides/'), name)
+    assert.ok(!e.informational, name)
     assert.ok(e.contains, name)
   }
   // KreoGrid's rules guide is linked by the Dec 29 X post and Sales' last-call P.S.: page, sitemap and llms.txt all counted.

@@ -30,7 +30,7 @@ gh api "repos/WealthRxAi/signal-noise/actions/jobs/$CR/logs" | grep -E ' (UP|DOW
 
 KreoGrid's rules guide (`/faceless-shorts-monetization-rules`) is checked three ways, all counted: the page (`kreogrid-guide`), its `<loc>` in `sitemap.xml` (`kreogrid-guide-sitemap`) and its link in `llms.txt` (`kreogrid-guide-llms`). The Dec 29 @Kreogrid X post and Sales' Dec 28–29 last-call P.S. both link it.
 
-Little Ledger's Meta pixel (`ll-pixel`, `pixel.js` must name pixel 2608799659611254) and guide 3 (`ll-guide-newborn`, title text) are `informational` until little-ledger #6 and #7 are merged and live on Pages; before that they show ⚪ (404). Once both show ✅, remove `"informational": true` from both and update the test.
+Little Ledger's Meta pixel (`ll-pixel`, `pixel.js` must name pixel 2608799659611254) is `informational` until little-ledger #6 is merged and live on Pages; before that it shows ⚪ (404). Once it shows ✅, remove `"informational": true` and update the test. Guides 3 and 4 (`ll-guide-newborn`, `ll-guide-529`) shipped in little-ledger main 69fd0fc, are live on Pages, and are counted by title text; Sales' class-leader P.S. links guide 4.
 
 The Cited guide (`https://cited.llcreativityllc.com/blog/how-ai-assistants-pick-a-local-business/`) is left out on purpose until cited #6 is merged and live; add it then.
 
