@@ -144,9 +144,9 @@ test('informational entries are reported but never count as down', async () => {
   }
 })
 
-test('urls.json: 23 https entries with unique names', async () => {
+test('urls.json: 24 https entries with unique names', async () => {
   const entries = JSON.parse(await readFile(new URL('./urls.json', import.meta.url), 'utf8'))
-  assert.equal(entries.length, 23)
+  assert.equal(entries.length, 24)
   assert.equal(new Set(entries.map((e) => e.name)).size, entries.length)
   for (const e of entries) {
     assert.match(e.url, /^https:\/\//)
@@ -157,6 +157,8 @@ test('urls.json: 23 https entries with unique names', async () => {
   }
   assert.ok(entries.some((e) => e.url.includes('wealthrxai.github.io/little-ledger')))
   assert.ok(entries.some((e) => e.name === 'kreogrid-resend-api' && e.expectStatus === 405))
+  // kreo-ai #32 (password reset, merged Dec 27): /api/auth/recover is POST-only, so GET 405 proves that build is live; 404 means it never deployed.
+  assert.ok(entries.some((e) => e.name === 'kreogrid-recover-api' && e.url === 'https://kreogrid.ai/api/auth/recover' && e.expectStatus === 405 && !e.informational))
   // salstack.ai is not a site we deploy (rel, Dec 21): watched, but informational only.
   assert.ok(entries.some((e) => e.name === 'salstack' && e.url === 'https://salstack.ai/' && e.informational === true))
   // TubeDesk Cloud founding-price lock-in (gate for the Jan 5 email): open, nothing missing, until 49 h before Jan 12.

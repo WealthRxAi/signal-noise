@@ -56,6 +56,11 @@
     "url": "https://kreogrid.ai/api/auth/resend",
     "expectStatus": 405
   },
+  {
+    "name": "kreogrid-recover-api",
+    "url": "https://kreogrid.ai/api/auth/recover",
+    "expectStatus": 405
+  },
   { "name": "tubedesk", "url": "https://gettubedesk.com/" },
   {
     "name": "tubedesk-outliers-guide",
