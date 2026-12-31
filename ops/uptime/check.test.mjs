@@ -144,9 +144,9 @@ test('informational entries are reported but never count as down', async () => {
   }
 })
 
-test('urls.json: 18 https entries with unique names', async () => {
+test('urls.json: 24 https entries with unique names', async () => {
   const entries = JSON.parse(await readFile(new URL('./urls.json', import.meta.url), 'utf8'))
-  assert.equal(entries.length, 18)
+  assert.equal(entries.length, 24)
   assert.equal(new Set(entries.map((e) => e.name)).size, entries.length)
   for (const e of entries) {
     assert.match(e.url, /^https:\/\//)
@@ -157,6 +157,8 @@ test('urls.json: 18 https entries with unique names', async () => {
   }
   assert.ok(entries.some((e) => e.url.includes('wealthrxai.github.io/little-ledger')))
   assert.ok(entries.some((e) => e.name === 'kreogrid-resend-api' && e.expectStatus === 405))
+  // kreo-ai #32 (password reset, merged Dec 27): /api/auth/recover is POST-only, so GET 405 proves that build is live; 404 means it never deployed.
+  assert.ok(entries.some((e) => e.name === 'kreogrid-recover-api' && e.url === 'https://kreogrid.ai/api/auth/recover' && e.expectStatus === 405 && !e.informational))
   // salstack.ai is not a site we deploy (rel, Dec 21): watched, but informational only.
   assert.ok(entries.some((e) => e.name === 'salstack' && e.url === 'https://salstack.ai/' && e.informational === true))
   // TubeDesk Cloud founding-price lock-in (gate for the Jan 5 email): open, nothing missing, until 49 h before Jan 12.
@@ -165,6 +167,24 @@ test('urls.json: 18 https entries with unique names', async () => {
   assert.deepEqual(launch.json, { lockInOpen: true, missing: [] })
   assert.ok(Date.parse(launch.jsonUntil) <= Date.parse('2027-01-10T00:00:00Z'))
   for (const e of entries) if (e.informational !== undefined) assert.equal(typeof e.informational, 'boolean')
+  // Little Ledger pixel.js (#6) is watched before it merges, so it stays informational until it is live on Pages.
+  const pixel = entries.find((x) => x.name === 'll-pixel')
+  assert.ok(pixel?.url.startsWith('https://wealthrxai.github.io/little-ledger/'))
+  assert.equal(pixel.informational, true)
+  assert.equal(pixel.contains, '2608799659611254')
+  // Guides 3 and 4 shipped in main 69fd0fc and are live on Pages (run 52236546320): counted, with title text.
+  for (const name of ['ll-guide-newborn', 'll-guide-529']) {
+    const e = entries.find((x) => x.name === name)
+    assert.ok(e?.url.startsWith('https://wealthrxai.github.io/little-ledger/guides/'), name)
+    assert.ok(!e.informational, name)
+    assert.ok(e.contains, name)
+  }
+  // KreoGrid's rules guide is linked by the Dec 29 X post and Sales' last-call P.S.: page, sitemap and llms.txt all counted.
+  for (const name of ['kreogrid-guide', 'kreogrid-guide-sitemap', 'kreogrid-guide-llms']) {
+    const e = entries.find((x) => x.name === name)
+    assert.ok(e?.url.startsWith('https://kreogrid.ai/'), name)
+    assert.ok(!e.informational, name)
+  }
   // Cited guide 5 goes in only once cited #6 is live, or the run turns red.
   assert.ok(!entries.some((e) => e.url.includes('/blog/how-ai-assistants-pick-a-local-business')))
 })

@@ -21,13 +21,44 @@
   { "name": "wealthrx-app", "url": "https://app.wealthrx.ai/" },
   { "name": "little-ledger", "url": "https://wealthrxai.github.io/little-ledger/" },
   {
+    "name": "ll-pixel",
+    "url": "https://wealthrxai.github.io/little-ledger/pixel.js",
+    "contains": "2608799659611254",
+    "informational": true
+  },
+  {
+    "name": "ll-guide-newborn",
+    "url": "https://wealthrxai.github.io/little-ledger/guides/add-newborn-to-health-insurance.html",
+    "contains": "Add a Newborn to Health Insurance: The 30-Day Rule"
+  },
+  {
+    "name": "ll-guide-529",
+    "url": "https://wealthrxai.github.io/little-ledger/guides/529-vs-trump-account-vs-custodial.html",
+    "contains": "529 vs Trump Account vs Custodial: Which First?"
+  },
+  {
     "name": "kreogrid-guide",
     "url": "https://kreogrid.ai/faceless-shorts-monetization-rules",
     "contains": "Can Faceless AI Shorts Still Be Monetized?"
   },
   {
+    "name": "kreogrid-guide-sitemap",
+    "url": "https://kreogrid.ai/sitemap.xml",
+    "contains": "/faceless-shorts-monetization-rules</loc>"
+  },
+  {
+    "name": "kreogrid-guide-llms",
+    "url": "https://kreogrid.ai/llms.txt",
+    "contains": "/faceless-shorts-monetization-rules)"
+  },
+  {
     "name": "kreogrid-resend-api",
     "url": "https://kreogrid.ai/api/auth/resend",
+    "expectStatus": 405
+  },
+  {
+    "name": "kreogrid-recover-api",
+    "url": "https://kreogrid.ai/api/auth/recover",
     "expectStatus": 405
   },
   { "name": "tubedesk", "url": "https://gettubedesk.com/" },
