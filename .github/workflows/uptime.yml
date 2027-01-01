@@ -1,8 +1,15 @@
 name: uptime
 
-# Every 30 minutes: checks the team's live sites (ops/uptime/urls.json).
-# A red run means at least one site is down; the annotations and the
-# uptime-results artifact say which. No secrets are used.
+# Every 30 minutes (:09 and :39 UTC): checks the team's live sites
+# (ops/uptime/urls.json). A red run means at least one site is down; the
+# annotations and the uptime-results artifact say which. No secrets are used.
+#
+# How the 30 minutes are kept: GitHub's cron is best-effort and drifted to one
+# run every 4 to 8 h on this repo (Dec 24 to Jan 1). So each run on main ends
+# by dispatching the next run (the `relay` job); that run waits for the next
+# :09/:39 slot, checks, and relays again. The cron line is the restart path:
+# if the relay breaks, the next scheduled run checks at once and restarts it.
+# Stop switch: repository variable UPTIME_RELAY=off. See ops/uptime/README.md.
 on:
   schedule:
     # :09 and :39 UTC. Changed from :07/:37 on Dec 22: GitHub never registered
@@ -10,6 +17,15 @@ on:
     # push that edits the cron line makes GitHub register it again.
     - cron: '9,39 * * * *'
   workflow_dispatch:
+    inputs:
+      chain:
+        description: 'Set by the relay: wait for the next :09/:39 UTC slot before checking'
+        type: boolean
+        default: false
+      hops:
+        description: 'Relay limit. Empty = no limit (main only). A number N relays N more runs, then stops (for testing on a branch)'
+        type: string
+        default: ''
   pull_request:
     paths:
       - 'ops/uptime/**'
@@ -18,24 +34,35 @@ on:
 permissions:
   contents: read
 
+# One run checking (or waiting for its slot) and at most one queued. A newer
+# queued run replaces an older one, so a cron run that lands while the relay
+# is alive is cancelled by the relay's next run: that is expected and harmless.
 concurrency:
-  group: uptime
+  group: ${{ github.event_name == 'pull_request' && format('uptime-pr-{0}', github.event.pull_request.number) || 'uptime' }}
   cancel-in-progress: false
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: ops/uptime
+          # the workflow file is read by relay.test.mjs
+          sparse-checkout: |
+            ops/uptime
+            .github/workflows
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Wait for the next slot (relayed runs only)
+        if: ${{ inputs.chain }}
+        run: node ops/uptime/relay.mjs wait
       - name: Unit tests
-        run: node --test ops/uptime/check.test.mjs
+        timeout-minutes: 3
+        run: node --test ops/uptime/check.test.mjs ops/uptime/relay.test.mjs
       - name: Check live sites
+        timeout-minutes: 5
         run: node ops/uptime/check.mjs
       - name: Upload results
         if: always()
@@ -45,3 +72,43 @@ jobs:
           path: ops/uptime/results.json
           retention-days: 7
           if-no-files-found: ignore
+
+  relay:
+    needs: check
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ops/uptime
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Decide
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          HOPS: ${{ inputs.hops }}
+          UPTIME_RELAY: ${{ vars.UPTIME_RELAY }}
+        run: node ops/uptime/relay.mjs plan
+      - name: Dispatch the next run
+        if: ${{ steps.plan.outputs.relay == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOPS_NEXT: ${{ steps.plan.outputs.hops }}
+        run: |
+          for attempt in 1 2 3; do
+            if gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/uptime.yml/dispatches" \
+                 -f ref="${GITHUB_REF_NAME}" -f 'inputs[chain]=true' -f "inputs[hops]=${HOPS_NEXT}"; then
+              echo "Next run dispatched on ${GITHUB_REF_NAME} (hops='${HOPS_NEXT}')"
+              exit 0
+            fi
+            sleep $((attempt * 10))
+          done
+          echo "::error title=uptime relay::Could not dispatch the next run; the cron line will restart the relay"
+          exit 1
