@@ -144,9 +144,9 @@ test('informational entries are reported but never count as down', async () => {
   }
 })
 
-test('urls.json: 24 https entries with unique names', async () => {
+test('urls.json: 26 https entries with unique names', async () => {
   const entries = JSON.parse(await readFile(new URL('./urls.json', import.meta.url), 'utf8'))
-  assert.equal(entries.length, 24)
+  assert.equal(entries.length, 26)
   assert.equal(new Set(entries.map((e) => e.name)).size, entries.length)
   for (const e of entries) {
     assert.match(e.url, /^https:\/\//)
@@ -185,6 +185,13 @@ test('urls.json: 24 https entries with unique names', async () => {
     assert.ok(e?.url.startsWith('https://kreogrid.ai/'), name)
     assert.ok(!e.informational, name)
   }
-  // Cited guide 5 goes in only once cited #6 is live, or the run turns red.
-  assert.ok(!entries.some((e) => e.url.includes('/blog/how-ai-assistants-pick-a-local-business')))
+  // Cited guide 5 (live, rel Dec 31) and the Little Ledger HSA guide (#9, on Pages): counted, with heading text (rel handoff Dec 31).
+  const cited5 = entries.find((x) => x.name === 'cited-guide-5')
+  assert.equal(cited5?.url, 'https://cited.llcreativityllc.com/blog/how-ai-assistants-pick-a-local-business/')
+  assert.equal(cited5.contains, 'How AI assistants decide which local business to recommend')
+  assert.ok(!cited5.informational)
+  const hsa = entries.find((x) => x.name === 'll-guide-hsa')
+  assert.equal(hsa?.url, 'https://wealthrxai.github.io/little-ledger/guides/hsa-after-baby.html')
+  assert.match(hsa.contains, /^Had a baby in 2026\? Your HSA/)
+  assert.ok(!hsa.informational)
 })

@@ -14,6 +14,11 @@
   },
   { "name": "cited", "url": "https://cited-beige.vercel.app/" },
   { "name": "cited-domain", "url": "https://cited.llcreativityllc.com/" },
+  {
+    "name": "cited-guide-5",
+    "url": "https://cited.llcreativityllc.com/blog/how-ai-assistants-pick-a-local-business/",
+    "contains": "How AI assistants decide which local business to recommend"
+  },
   { "name": "signal-noise", "url": "https://signal-noise-three.vercel.app/" },
   { "name": "agent-os-store", "url": "https://agent-os-store.vercel.app/" },
   { "name": "llcreativity", "url": "https://llcreativityllc.com/" },
@@ -35,6 +40,11 @@
     "name": "ll-guide-529",
     "url": "https://wealthrxai.github.io/little-ledger/guides/529-vs-trump-account-vs-custodial.html",
     "contains": "529 vs Trump Account vs Custodial: Which First?"
+  },
+  {
+    "name": "ll-guide-hsa",
+    "url": "https://wealthrxai.github.io/little-ledger/guides/hsa-after-baby.html",
+    "contains": "Had a baby in 2026? Your HSA can take more money, until April 15, 2027."
   },
   {
     "name": "kreogrid-guide",
